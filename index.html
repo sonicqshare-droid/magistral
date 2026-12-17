@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8">
+<title>Магістраль</title>
+<meta name="claude:search" content="Польовий журнал монтажника оптоволокна: лінія з боксів і муфт намальована як схема метро. Починається з OLT, у боксах стоять дільники від 1×2 до 1×16, кабель розходиться на кілька боксів. Торкаєшся двох волокон, щоб записати зварку, простежуєш волокно від PON-порту до абонента і знаходиш місце обриву за метрами рефлектометра. Вигляд у стилі GNOME, світла й темна теми. Fiber splice log, fiber network map, журнал зварок.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Магістраль"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ebebed" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#2e2e32" media="(prefers-color-scheme:dark)">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fafafb,#222226);--side:light-dark(#ebebed,#2e2e32);--card:light-dark(#fff,#36363a);--ink:light-dark(#2e2e33,#fff);--dim:light-dark(#66666d,#b4b4ba);--line:light-dark(#dcdce0,#48484e);--acc:light-dark(#1c71d8,#78aeed);--btn:#3584e4;--ok:light-dark(#1b8553,#8ff0a4);--red:light-dark(#c01c28,#ff938c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Adwaita Sans",Inter,Cantarell,system-ui,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:color-mix(in srgb,var(--ink) 9%,transparent);border-radius:10px;min-height:44px;padding:8px 16px;font-weight:600;cursor:pointer}
+button:hover{background:color-mix(in srgb,var(--ink) 14%,transparent)}
+button.go{background:#2874d0;color:#fff}button.go:hover{background:#2268bd}
+button.flat{background:none}button.flat:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+button.del{color:var(--red)}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--btn) 70%,transparent);outline-offset:1px}
+small{font-size:14px;color:var(--dim)}h1,h2,p{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.app{height:100%;display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr)}
+.pane{display:flex;flex-direction:column;height:100%;min-height:0}
+#left{background:var(--side)}
+header{display:flex;align-items:center;gap:4px;padding:calc(6px + env(safe-area-inset-top,0px)) 8px 6px}
+header .t{flex:1;text-align:center;line-height:1.2}header h1,header h2{font-size:16px;font-weight:700}
+header button.ic{width:44px;padding:0;flex:none;display:grid;place-items:center}
+header svg,.ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.body{flex:1;overflow-y:auto;padding:4px 16px 16px}
+.foot{padding:10px 16px max(14px,env(safe-area-inset-bottom,0px))}.foot button{width:100%;min-height:52px;border-radius:14px;font-size:17px}
+#q{width:100%;border:0;border-radius:10px;background:color-mix(in srgb,var(--ink) 8%,transparent);padding:10px 14px;min-height:44px;margin-bottom:8px}
+@media(max-width:759px){.app{display:block}#right{display:none}.app.node #left{display:none}.app.node #right{display:flex}}
+@media(min-width:760px){#back{visibility:hidden}}
+.row{position:relative;display:block;width:100%;text-align:left;background:none;border-radius:12px;font-weight:400;padding:9px 10px 9px calc(52px + var(--c)*26px)}
+.row b{display:block;font-size:17px}.row.on{background:color-mix(in srgb,var(--btn) 20%,transparent)}
+.cab{min-height:44px;font-size:14px;color:var(--dim);display:flex;align-items:center}
+.rail{position:absolute;width:6px;background:var(--btn);left:calc(19px + var(--x)*26px);top:0;bottom:0;pointer-events:none}
+.rail.up{bottom:50%}.rail.dn{top:50%}
+.elb{position:absolute;pointer-events:none;left:calc(19px + (var(--c) - 1)*26px);width:32px;height:100%;top:0}
+.dot{position:absolute;left:calc(10px + var(--c)*26px);top:50%;width:24px;height:24px;margin-top:-12px;border-radius:50%;background:conic-gradient(var(--btn) calc(var(--p)*1%),light-dark(#c4c4ca,#6a6a72) 0);display:grid;place-items:center}
+.dot::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--card)}
+.dot.full::before{background:var(--btn)}.dot.m{border-radius:7px}.dot.m::before{border-radius:4px}
+</style>
+<div class="app" id="app">
+<section class="pane" id="left">
+<header><button class="ic flat" data-a="menu" aria-label="Меню"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div class="t"><h1 id="ln"></h1><small id="ls"></small></div><button class="ic flat" data-a="undo" id="undo" aria-label="Скасувати останню дію"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button></header>
+<div class="body"><input id="q" type="search" placeholder="Вулиця, номер або абонент" aria-label="Пошук"><div id="map"></div></div>
+<div class="foot"><button class="go" data-a="add">Додати бокс</button></div>
+</section>
+<style>
+@media(max-width:480px){.sp{grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr)}.f{padding:0 7px!important;gap:6px!important;font-size:14px!important}}
+#right .body{max-width:760px;width:100%;margin:0 auto}
+.seg button:last-child{color:var(--acc)}
+.seg{display:flex;gap:4px;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:12px;padding:4px;margin-bottom:12px;flex-wrap:wrap}
+.seg button{flex:1 0 auto;background:none;min-height:44px;border-radius:9px;padding:6px 12px;font-size:15px}.seg button.on{background:light-dark(#fff,#5a5a62);box-shadow:0 1px 3px #0003}
+.sp{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(44px,.7fr) minmax(0,1fr)}
+.sp #sv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.f{display:flex;align-items:center;gap:8px;height:44px;width:100%;margin:0 0 6px;padding:0 10px;background:var(--card);box-shadow:0 0 0 1px var(--line);border-radius:10px;font-weight:500;font-size:15px;text-align:left}
+.f span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;line-height:1.15}.f em{display:block;font-style:normal;font-size:13px;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
+.f i,.sw{flex:none;width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1px #0005,0 0 0 1px #fff4}
+.f.sel{box-shadow:0 0 0 3px var(--btn)}.f.r{flex-direction:row-reverse;text-align:right}
+@media(hover:none){.f:hover{background:var(--card)!important}}
+.sp.one{grid-template-columns:minmax(0,1fr)}
+.f i.n{width:22px;height:22px;border-radius:6px;box-shadow:inset 0 0 0 2px light-dark(#8e8e96,#a0a0a8);display:grid;place-items:center}
+.f i.n.y{background:#1f8a55;box-shadow:none}.f i.n svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.grp{background:color-mix(in srgb,var(--btn) 20%,var(--card));border-radius:12px;margin:0 0 8px;padding:5px;grid-column:1/-1}
+.grp>.f{margin:0}.grp>.f .ch{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.f[aria-expanded=true] .ch{transform:rotate(180deg)}
+.sh{display:block;width:100%;min-height:44px;padding:6px 8px;border-radius:8px;text-align:left;font-size:15px;line-height:1.2;background:none}
+.sh em{font-style:normal;font-weight:400;font-size:14px;color:var(--dim);white-space:nowrap}
+.outs{display:grid;gap:5px}.one .outs{grid-template-columns:1fr 1fr}.outs .f{margin:0}.outs .grp{margin:0;background:color-mix(in srgb,var(--btn) 34%,var(--card))}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chips button{min-height:64px;font-size:20px}
+.hd{font-size:14px;color:var(--dim);padding:0 2px 8px}.hd.r{text-align:right}
+.note{background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:12px;box-shadow:0 0 0 1px var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
+.empty{text-align:center;padding:48px 16px;color:var(--dim)}.empty button{margin-top:16px;color:var(--ink)}
+.two{display:flex;gap:8px;align-items:center}.two>*{flex:1}
+</style>
+<section class="pane" id="right">
+<header><button class="ic flat" id="back" data-a="back" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div class="t"><h2 id="nn"></h2><small id="ns"></small></div><button class="ic flat" data-a="edit" aria-label="Змінити бокс"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg></button></header>
+<div class="body" id="nb"></div><div class="foot" id="nf"></div>
+</section></div>
+<style>
+dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);padding:18px;width:min(440px,calc(100vw - 24px));max-height:88dvh;overflow-y:auto;box-shadow:0 10px 50px #0007}
+dialog::backdrop{background:#0007}
+@media(max-width:600px){dialog{margin-bottom:12px}}
+dialog h2{font-size:20px;margin-bottom:12px}
+label{display:block;font-size:14px;color:var(--dim);margin-bottom:10px;flex:1}
+label input,label select,label textarea{display:block;width:100%;margin-top:4px;border:0;border-radius:10px;background:var(--card);box-shadow:0 0 0 1px var(--line);padding:10px 12px;min-height:46px;color:var(--ink);font-size:16px}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.act button{flex:1 1 130px}
+.list button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-bottom:6px;font-weight:500}
+.tr{border-left:8px solid var(--fc);margin-left:8px;padding:4px 0 4px 18px;outline:1px solid transparent;box-shadow:inset 1px 0 0 #0003,-9px 0 0 -8px #0005}
+.tr div{padding:5px 0}.tr small{display:block}
+.hit{margin-top:8px;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--btn) 18%,transparent)}
+#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#1d1d20;color:#fff;border-radius:99px;padding:6px 8px 6px 18px;display:none;align-items:center;gap:8px;box-shadow:0 3px 14px #0006;z-index:9;width:max-content;max-width:calc(100vw - 24px)}
+#toast button{color:#fff;background:#ffffff26;border-radius:99px;flex:none}
+</style>
+<input type="file" id="file" hidden><dialog id="dlg"></dialog><div id="toast" role="status"></div>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const COL={Синій:'#1f6fd6',Помаранчевий:'#ff8a1f',Зелений:'#2aa84a',Коричневий:'#8a5228',Сірий:'#8d949c',Білий:'#ffffff',Червоний:'#e0222e',Чорний:'#17171a',Жовтий:'#ffd923',Фіолетовий:'#8b45c9',Рожевий:'#ff8fbe',Бірюзовий:'#27c9c4'};
+const SHORT={Помаранчевий:'Помаранч',Коричневий:'Коричн',Фіолетовий:'Фіолет',Бірюзовий:'Бірюза'};
+const KEY='magistral-1',uid=()=>Math.random().toString(36).slice(2,9);
+function demo(){
+ const N=(id,up,kind,num,street,len,fib,note='')=>({id,up,kind,num,street,len,fib,mod:12,note});
+ const sp=[],go=(n,...p)=>p.forEach(([a,b])=>sp.push({n,a,b}));
+ go('r',['r:0','b1:0'],['r:1','b1:1'],['r:2','b1:2']);go('b1',['b1:0','m1:0'],['b1:1','m1:1'],['b1:2','m1:2']);
+ go('m1',['d1:0','b2:0'],['d1:1','b4:0'],['d1:2','b5:0'],['m1:1','b2:1']);go('b2',['b2:1','b3:0']);
+ return{cur:'demo',order:Object.keys(COL),lines:[{id:'demo',name:'Лінія Центр (приклад)',sp,
+ spl:[{id:'d1',n:'m1',a:'m1:0',k:4},{id:'d2',n:'b4',a:'b4:0',k:8},{id:'d3',n:'b2',a:'b2:0',k:8}],
+ ends:{'d2:0':'Садова 3, кв. 7','d2:1':'Садова 3, кв. 12','d2:2':'Садова 5','d3:0':'Шевченка 41, кв. 2','b3:0':'Магазин'},nodes:[
+ N('r',null,'OLT','1','вул. Шевченка, 2',0,8),N('b1','r','Бокс','14','вул. Шевченка, 18',340,12),N('m1','b1','Муфта','3','ріг Шевченка і Садової',272,12,'Колодязь біля зупинки. Запас кабелю 15 м.'),
+ N('b2','m1','Бокс','15','вул. Шевченка, 41',410,12),N('b4','m1','Бокс','21','вул. Садова, 3',185,4),N('b5','m1','Бокс','22','вул. Садова, 12',230,4),N('b3','b2','Бокс','16','вул. Шевченка, 60',298,8)]}]}
+}
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch{}if(!S?.lines?.length)S=demo();
+/* старі записи: порт вузла мав той самий номер, що й волокно */
+function migrate(l){l.spl??=[];const r=l.nodes.find(n=>!n.up);if(r.kind==='OLT')return l;r.kind='OLT';const k=l.nodes.find(n=>n.up===r.id),u=[];
+ if(k)for(let i=0;i<Math.min(k.fib,16);i++){const b=k.id+':'+i;if(l.sp.some(s=>s.a===b)||l.ends[b])u.push(i)}
+ r.fib=Math.max(0,...u)>=8?16:8;u.forEach(i=>l.sp.push({n:r.id,a:r.id+':'+i,b:k.id+':'+i}));return l}
+S.lines.forEach(migrate);
+let fold;try{fold=new Set(JSON.parse(localStorage.getItem('magistral-fold')))}catch{fold=new Set}
+let hist=[],open='m1',sel=null,tab=null,tt;
+const L=()=>S.lines.find(l=>l.id===S.cur)||S.lines[0],node=id=>L().nodes.find(n=>n.id===id),kids=id=>L().nodes.filter(n=>n.up===id);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+function change(fn,msg){hist.push(JSON.stringify(S));if(hist.length>50)hist.shift();fn();save();draw();if(msg)toast(msg,1)}
+function undo(){if(!hist.length)return;S=JSON.parse(hist.pop());sel=null;save();draw();toast('Скасовано')}
+function toast(m,u){$('toast').innerHTML=`<span>${esc(m)}</span>${u?'<button data-a="undo">Скасувати</button>':'<span></span>'}`;$('toast').style.display='flex';clearTimeout(tt);tt=setTimeout(()=>$('toast').style.display='none',4500)}
+const vol=n=>n+(n%10===1&&n%100!==11?' волокно':n%10>1&&n%10<5&&(n%100<12||n%100>14)?' волокна':' волокон');
+const title=n=>`${n.kind} ${n.num}`,mt=n=>n.toLocaleString('uk')+' м';
+const pf=k=>{const[c,i]=k.split(':');return{c,i:+i}};
+const spl=id=>L().spl.find(s=>s.id===id),on=k=>L().spl.find(s=>s.a===k),home=k=>spl(pf(k).c)?.n||pf(k).c;
+const fib=k=>{const{c,i}=pf(k),s=spl(c),no=i+1;if(s)return{t:'s',no,name:'Вихід '+no,lab:`Дільник 1×${s.k}, вихід ${no}`,mod:0,s};const n=node(c);if(!n.up)return{t:'p',no,name:'PON '+no,lab:'PON '+no,mod:0};
+ const name=S.order[i%n.mod%12];return{t:'f',name,lab:no+'. '+name,col:COL[name],no,mod:n.fib>n.mod?Math.floor(i/n.mod)+1:0}};
+const down=k=>L().sp.find(s=>s.a===k),upS=k=>L().sp.find(s=>s.b===k),prev=k=>spl(pf(k).c)?.a||upS(k)?.a;
+const used=k=>down(k)||L().ends[k]||on(k),outs=s=>Array.from({length:s.k},(_,i)=>s.id+':'+i);
+const where=k=>L().ends[k]||(on(k)?'дільник 1×'+on(k).k:down(k)?title(node(pf(down(k).b).c)):'');
+const LOSS={2:3.8,4:7.3,8:10.5,16:13.8};
+function dropSpl(id){const l=L(),of=k=>pf(k).c===id;l.spl.filter(s=>of(s.a)).forEach(s=>dropSpl(s.id));l.spl=l.spl.filter(s=>s.id!==id);l.sp=l.sp.filter(s=>!of(s.a));for(const k in l.ends)if(of(k))delete l.ends[k]}
+const done=n=>{let d=0;for(let i=0;i<n.fib;i++)if(used(n.id+':'+i))d++;return d};
+const trace=k=>{const p=[k];let s;while(s=prev(p[0]))p.unshift(s);while(s=down(p[p.length-1]))p.push(s.b);return p};
+
+/* схема лінії */
+function map(){
+ const q=$('q').value.trim().toLowerCase(),out=[],l=L();
+ const dot=n=>{const d=done(n),t=n.fib;return`<span class="dot ${n.kind==='Бокс'?'':'m'} ${d>=t?'full':''}" style="--p:${d/t*100}"></span>`};
+ const stat=n=>`${esc(n.street)}${n.street?'<br>':''}${done(n)} з ${n.fib} ${n.up?'волокон':'портів'}${L().spl.filter(s=>s.n===n.id).map(s=>`<br>Дільник 1×${s.k}: ${outs(s).filter(used).length} з ${s.k}`).join('')}`;
+ const row=(n,c,r,up,dn)=>out.push(`<button class="row ${n.id===open?'on':''}" style="--c:${c}" data-a="open" data-id="${n.id}">${r.map(x=>`<span class="rail" style="--x:${x}"></span>`).join('')}${up?`<span class="rail up" style="--x:${c}"></span>`:''}${dn?`<span class="rail dn" style="--x:${c}"></span>`:''}${dot(n)}<b>${esc(title(n))}</b><small>${stat(n)}</small></button>`);
+ if(q){const f=l.nodes.filter(n=>[title(n),n.street,n.note,...Object.entries(l.ends).filter(([k])=>home(k)===n.id).map(e=>e[1])].join(' ').toLowerCase().includes(q));f.forEach(n=>row(n,0,[]));$('map').innerHTML=out.join('')||'<p class="empty">Нічого не знайдено</p>';return}
+ const walk=(n,c,r)=>{const k=kids(n.id);row(n,c,r,!!n.up,k.length);
+  k.slice(1).forEach(b=>{const rr=[...r,c];out.push(cab(b,c+1,rr,1));walk(b,c+1,rr)});
+  if(k[0]){out.push(cab(k[0],c,[...r,c]));walk(k[0],c,r)}};
+ const cab=(n,c,r,el)=>`<button class="row cab" style="--c:${c}" data-a="edit" data-id="${n.id}">${r.map(x=>`<span class="rail" style="--x:${x}"></span>`).join('')}${el?'<svg class="elb" viewBox="0 0 32 44" preserveAspectRatio="none"><path d="M3 0C3 26 29 14 29 44" fill="none" stroke="var(--btn)" stroke-width="6"/></svg>':''}${vol(n.fib)}, ${n.len?mt(n.len):'довжина?'}</button>`;
+ const root=l.nodes.find(n=>!n.up);if(root)walk(root,0,[]);
+ $('map').innerHTML=out.join('');
+}
+/* бокс */
+function box(){
+ const n=node(open)||L().nodes[0];open=n.id;const ks=kids(n.id);if(!ks.some(k=>k.id===tab))tab=ks[0]?.id;const o=node(tab);
+ $('nn').textContent=title(n);$('ns').textContent=n.street;
+ const btn=(k,side)=>{const f=fib(k),d=side==='l'&&on(k),shut=d&&fold.has(d.id),w=side==='l'?L().ends[k]||(down(k)&&pf(down(k).b).c!==tab?'→ '+where(k):''):'',sub=w||(shut?`1×${d.k}: ${outs(d).filter(used).length} з ${d.k}`:'')||(f.mod?'модуль '+f.mod:''),nm=innerWidth<480&&o&&SHORT[f.name]||f.name;
+  return`<button class="f ${side} ${sel===k?'sel':''}" data-a="${d?'fold':'f'+side}" ${d?`data-id="${d.id}" aria-expanded="${!shut}"`:''} data-k="${k}"><i ${f.col?`style="background:${f.col}"`:`class="n ${used(k)?'y':''}" role="img" aria-label="${used(k)?'зайнято':'вільно'}"`}>${!f.col&&used(k)?'<svg viewBox="0 0 24 24"><path d="m5 12.5 5 5 9-11"/></svg>':''}</i><span>${f.t==='f'?f.no+'. ':''}${nm}${sub?`<em>${esc(sub)}</em>`:''}</span>${d?'<svg class="ch" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>':''}</button>`};
+ const tree=k=>{const s=on(k);return s?`<div class="grp">${btn(k,'l')}${fold.has(s.id)?'':`<button class="sh" data-a="spl" data-id="${s.id}">Дільник 1×${s.k}<br><em>вільно ${s.k-outs(s).filter(used).length} з ${s.k}</em></button><div class="outs">${outs(s).map(tree).join('')}</div>`}</div>`:btn(k,'l')};
+ const all=x=>x?Array.from({length:x.fib},(_,i)=>x.id+':'+i):[];
+ let h=n.note?`<div class="note">${esc(n.note)}</div>`:'';
+ h+=`<div class="seg">${ks.map(k=>`<button class="${k.id===tab?'on':''}" data-a="tab" data-id="${k.id}">На: ${esc(title(k))}</button>`).join('')}<button data-a="add">+ Кабель до боксу</button></div>`;
+ h+=`<div class="sp ${o?'':'one'}"><div><div class="hd">${n.up?'Від: '+esc(title(node(n.up))):'PON-порти'}</div>${all(n).map(tree).join('')}</div>${o?`<div></div><div><div class="hd r">На: ${esc(title(o))}</div>${all(o).map(k=>btn(k,'r')).join('')}</div>`:''}<svg id="sv"></svg></div>`;
+ $('nb').innerHTML=h;wires();
+ const free=all(n).filter((k,i)=>o&&!used(k)&&i<o.fib&&!upS(o.id+':'+i));
+ $('nf').innerHTML=sel?`<p style="margin-bottom:8px"><small>${esc(fib(sel).lab)}. ${o?'Торкніться волокна праворуч або виберіть:':'Куди воно йде?'}</small></p><div class="two"><button data-a="split">Дільник</button><button data-a="end">Абонент</button></div>`:free.length?`<button class="go" data-a="all">Записати 1:1 решту (${free.length})</button>`:`<button data-a="add">Прокласти кабель до нового боксу</button>`;
+}
+function wires(){const v=$('sv');if(!v)return;const R=v.getBoundingClientRect(),at=k=>document.querySelector(`.f[data-k="${k}"]`)?.getBoundingClientRect();
+ v.innerHTML=L().sp.filter(s=>s.n===open&&pf(s.b).c===tab).map(s=>{let q=s.a;while(!at(q)&&spl(pf(q).c))q=spl(pf(q).c).a;const a=at(q),b=at(s.b);if(!a||!b)return'';const x1=a.right-R.left,x2=b.left-R.left,y1=a.top+22-R.top,y2=b.top+22-R.top,m=(x1+x2)/2,d=`M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}`,c2=fib(s.b).col,c=fib(s.a).col||c2,g='g'+s.a.replace(':','_');
+ return`<defs><linearGradient id="${g}" gradientUnits="userSpaceOnUse" x1="${x1}" x2="${x2}"><stop offset=".45" stop-color="${c}"/><stop offset=".55" stop-color="${c2}"/></linearGradient></defs><path d="${d}" fill="none" stroke="#77777d" stroke-width="7"/><path d="${d}" fill="none" stroke="url(#${g})" stroke-width="5"/><circle cx="${m}" cy="${(y1+y2)/2}" r="5" fill="#fff" stroke="#333" stroke-width="2"/>`}).join('')}
+function draw(){const l=L(),b=l.nodes.filter(n=>n.up);$('ln').textContent=l.name;$('ls').textContent=`${mt(b.reduce((s,n)=>s+(+n.len||0),0))}, точок: ${b.length}`;$('undo').style.opacity=hist.length?1:.35;map();box()}
+
+/* вікна */
+const D=$('dlg'),show=h=>{D.innerHTML=h;if(!D.open)D.showModal()};
+function form(n,up){
+ const ed=!!n,l=L(),p=n?.up?node(n.up):up;if(!ed){const nums=l.nodes.filter(x=>x.kind==='Бокс').map(x=>parseInt(x.num)||0);n={kind:'Бокс',num:Math.max(0,...nums)+1,street:p.street.replace(/,?\s*\d+\S*$/,''),len:'',fib:p.up?p.fib:12,mod:p.mod||12,note:'',up:p.id}}
+ const opt=(a,v)=>a.map(x=>`<option ${String(x)===String(v)?'selected':''}>${x}</option>`).join('');
+ show(`<form id="fm" data-id="${ed?n.id:''}" data-up="${p?.id||''}"><h2>${ed?esc(title(n)):'Новий бокс'}</h2>${!p?'':ed?`<p style="margin-bottom:12px"><small>Кабель від: ${esc(title(p))}</small></p>`:`<label>Кабель іде від<select id="f-up">${l.nodes.map(x=>`<option value="${x.id}" ${x.id===p.id?'selected':''}>${esc(title(x))}${x.street?', '+esc(x.street):''}</option>`).join('')}</select></label>`}
+ <div class="two"><label>Що це<select id="f-kind">${opt(p?['Бокс','Муфта']:['OLT'],n.kind)}</select></label><label>Номер<input id="f-num" required value="${esc(n.num)}"></label></div>
+ <label>Вулиця, будинок<input id="f-street" value="${esc(n.street)}"></label>
+ ${p?`<div class="two"><label>Довжина кабелю, м<input id="f-len" type="number" min="0" inputmode="numeric" value="${esc(n.len)}"></label><label>Волокон<select id="f-fib">${opt([1,2,4,8,12,16,24,32,48,64,96],n.fib)}</select></label></div><label>Волокон в одному модулі<select id="f-mod">${opt([4,6,8,12],n.mod)}</select></label>`:`<label>PON-портів<select id="f-ports">${opt([1,2,4,8,16],n.fib)}</select></label>`}
+ <label>Нотатка<textarea id="f-note" rows="2" placeholder="Де саме, запас кабелю, ключі">${esc(n.note)}</textarea></label>
+ <p id="f-err" role="alert" style="color:var(--red)"></p>
+ <div class="act">${ed&&n.up?'<button type="button" class="del" data-a="rm">Видалити</button>':'<button type="button" data-a="close">Не треба</button>'}<button class="go">${ed?'Зберегти':'Додати'}</button></div></form>`)}
+function showTrace(k){
+ const p=trace(k),last=p[p.length-1],f0=fib(p[0]),st=f0.t==='p'?node(pf(p[0]).c):node(node(pf(p[0]).c).up),seg=p.filter(x=>fib(x).t==='f').map(x=>node(pf(x).c)),len=seg.reduce((s,n)=>s+(+n.len||0),0),miss=seg.some(n=>!n.len),sp=p.filter(down).length;
+ const fan=on(last),sps=p.filter(x=>fib(x).t==='s').map(x=>fib(x).s.k),loss=len/1000*.35+sp*.05+sps.reduce((a,x)=>a+LOSS[x],0),e=L().ends[last],here=home(k)===open;
+ const step=p.map(x=>{const g=fib(x);if(g.t==='p')return'';if(g.t==='s')return`<div class="tr" style="--fc:var(--btn)"><b>Дільник 1×${g.s.k}</b> <small>вихід ${g.no}</small></div>`;const n=node(pf(x).c);return`<div class="tr" style="--fc:${g.col}"><small>${g.lab}${g.mod?', модуль '+g.mod:''}, ${n.len?mt(n.len):'довжина не вказана'}</small></div><div><b>${esc(title(n))}</b> <small>${esc(n.street)}</small></div>`}).join('');
+ const s=down(k)||(!here&&upS(k));
+ show(`<h2>${fib(k).lab}</h2><p>${e?'Абонент: <b>'+esc(e)+'</b>':fan?'Далі ділиться на '+fan.k:'Далі вільне, абонента не записано'}</p><p style="margin-bottom:12px"><small>${mt(len)}, зварок: ${sp}${sps.length?', дільників: '+sps.length:''}. ${st.up?'':`Загасання приблизно ${loss.toFixed(1).replace('.',',')} дБ`}</small></p>
+ <div><b>${esc(title(st))}</b> <small>${f0.t==='p'?'порт PON '+f0.no:'далі назад не зварене'}</small></div>${step}
+ ${fan?`<div class="list" style="margin-top:8px"><b>Дільник 1×${fan.k}</b>${outs(fan).map(x=>`<button data-a="tr" data-k="${x}">${fib(x).no}. ${esc(where(x))||'<small>вільний</small>'}</button>`).join('')}</div>`:''}
+ ${seg.length?`<label style="margin-top:14px">Обрив? Скільки метрів показав рефлектометр<input id="otdr" type="number" inputmode="numeric" min="0" data-k="${k}" placeholder="Міряємо від: ${esc(title(st))}"></label><div id="hit" aria-live="polite"></div>${miss?'<small>Не всі довжини вказані, тому місце обриву буде неточним.</small>':''}`:''}
+ <div class="act">${s?`<button class="del" data-a="cut" data-k="${s.a}">Розʼєднати</button>`:''}${here&&on(k)?`<button class="del" data-a="unspl" data-id="${on(k).id}">Зняти дільник</button>`:''}${here&&!down(k)&&!on(k)?`<button data-a="end" data-k="${k}">${L().ends[k]?'Змінити абонента':'Абонент'}</button>`:''}<button class="go" data-a="close">Готово</button></div>`);D.scrollTop=0}
+function locate(){const v=$('otdr');if(v.value===''){$('hit').innerHTML='';return}let d=+v.value,a=0,h='';for(const x of trace(v.dataset.k)){if(fib(x).t!=='f')continue;const n=node(pf(x).c),len=+n.len||0;if(d<=a+len){const from=node(n.up),q=d-a;h=q===len?`Біля: <b>${esc(title(n))}</b>, ${esc(n.street)}`:q===0?`Біля: <b>${esc(title(from))}</b>, ${esc(from.street)}`:`Між <b>${esc(title(from))}</b> і <b>${esc(title(n))}</b>: ${mt(q)} від першого, ${mt(len-q)} до другого.`;break}a+=len}$('hit').innerHTML=`<div class="hit">${h||'Це далі, ніж закінчується записаний шлях.'}</div>`}
+function endForm(k){show(`<form id="fe" data-k="${k}"><h2>Куди йде: ${fib(k).lab}</h2><label>Абонент, квартира або порт<input id="f-end" value="${esc(L().ends[k]||'')}" placeholder="Садова 3, кв. 7"></label><div class="act"><button type="button" data-a="close">Не треба</button><button class="go">Зберегти</button></div></form>`);$('f-end').focus()}
+function report(){const l=L(),out=[l.name,$('ls').textContent,''];
+ for(const n of l.nodes){out.push(`${title(n)}${n.street?', '+n.street:''}`);if(n.up)out.push(`  Кабель від ${title(node(n.up))}: ${vol(n.fib)}, ${n.len?mt(n.len):'довжина не вказана'}`);if(n.note)out.push('  '+n.note);
+  const w=(k,d)=>{if(!used(k))return;const s=down(k),f=fib(k);out.push(`${d}${f.t==='s'?f.name:f.lab} → ${s?where(k)+', '+fib(s.b).lab:where(k)}`);if(on(k))outs(on(k)).forEach(x=>w(x,d+'  '))};
+  for(let i=0;i<n.fib;i++)w(n.id+':'+i,'  ');out.push('')}
+ return out.join('\n')}
+const orderUI=()=>show(`<h2>Порядок кольорів</h2><p style="margin-bottom:12px"><small>У різних заводів він різний. Торкніться кольору, щоб підняти його на одну позицію.</small></p><div class="list">${S.order.map((c,i)=>`<button data-a="ord" data-i="${i}"><span class="sw" style="background:${COL[c]}"></span>${i+1}. ${c}</button>`).join('')}</div><div class="act"><button class="go" data-a="close">Готово</button></div>`);
+/* копія у файл і назад */
+const LK='magistral-copy',last=()=>{try{const t=+localStorage.getItem(LK);return t?'Остання копія: '+new Date(t).toLocaleDateString('uk'):'Копії ще не було'}catch{return''}};
+async function backup(){
+ const d=new Date(),p=x=>String(x).padStart(2,'0'),name=`magistral-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.json`,txt=JSON.stringify({app:'magistral',v:2,order:S.order,lines:S.lines}),f=new File([txt],name,{type:'application/json'});
+ let ok=0;
+ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});ok=1}catch(e){if(e.name==='AbortError')return}}
+ if(!ok){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+ try{localStorage.setItem(LK,Date.now())}catch{}D.close();toast('Копію передано: '+name)}
+function parse(t){ // файл міг надіслати хто завгодно, тому беремо лише відомі поля
+ const j=JSON.parse(t),id=x=>{if(typeof x!=='string'||!/^\w{1,20}$/.test(x))throw 0;return x},str=x=>String(x??'').slice(0,500),int=(x,a,b)=>Math.min(b,Math.max(a,Math.round(+x)||0));
+ if(j.app!=='magistral'||!Array.isArray(j.lines)||!j.lines.length)throw 0;
+ const lines=j.lines.map(l=>{
+  const nodes=l.nodes.map(n=>({id:id(n.id),up:n.up==null?null:id(n.up),kind:n.up==null?(n.kind==='OLT'?'OLT':'Вузол'):n.kind==='Муфта'?'Муфта':'Бокс',num:str(n.num),street:str(n.street),len:int(n.len,0,1e6),fib:int(n.fib,0,288),mod:int(n.mod,1,12),note:str(n.note)}));
+  const m=new Map(nodes.map(n=>[n.id,n]));if(m.size!==nodes.length||nodes.filter(n=>!n.up).length!==1)throw 0;
+  for(const n of nodes){let x=n,c=0;while(x.up){x=m.get(x.up);if(!x||c++>nodes.length)throw 0}}
+  const D=new Map((l.spl||[]).map(x=>{if(![2,4,8,16].includes(x.k))throw 0;return[id(x.id),{id:x.id,a:x.a,k:x.k}]}));
+  const key=k=>{const q=/^(\w{1,20}):(\d{1,3})$/.exec(k),n=q&&(D.get(q[1])||m.get(q[1]));if(!n||+q[2]>=(n.k||n.fib))throw 0;return k},hm=(k,c=0)=>{if(c>50)throw 0;const x=pf(key(k)).c;return D.has(x)?hm(D.get(x).a,c+1):x};
+  const A=new Set,B=new Set,spl=[...D.values()].map(x=>{if(m.has(x.id)||A.has(x.a))throw 0;A.add(x.a);return{...x,n:hm(x.a)}});
+  const sp=l.sp.map(s=>{const a=key(s.a),b=key(s.b),n=hm(a);if(m.get(pf(b).c)?.up!==n||A.has(a)||B.has(b))throw 0;A.add(a);B.add(b);return{n,a,b}});
+  return migrate({id:id(l.id),name:str(l.name)||'Лінія',nodes,sp,spl,ends:Object.fromEntries(Object.entries(l.ends||{}).filter(([k])=>!A.has(k)).map(([k,v])=>[key(k),str(v)]))})});
+ const o=j.order,order=Array.isArray(o)&&o.length===12&&new Set(o).size===12&&o.every(c=>Object.hasOwn(COL,c))?o:null;
+ return{lines,order}}
+let inc=null;
+async function restore(file){
+ try{inc=parse(await file.text())}catch{inc=null;return show('<h2>Файл не підходить</h2><p>Це не копія «Магістралі» або файл пошкоджено. Ваші записи не змінено.</p><div class="act"><button class="go" data-a="close">Зрозуміло</button></div>')}
+ const diff=inc.order&&inc.order.join()!==S.order.join();
+ show(`<h2>Відкрити записи з файлу?</h2><div class="list">${inc.lines.map(l=>{const c=S.lines.some(x=>x.id===l.id);return`<p style="padding:6px 0"><b>${esc(l.name)}</b><br><small>точок: ${l.nodes.length-1}. ${c?'Замінить таку саму лінію на цьому пристрої':'Нова лінія, додасться до ваших'}</small></p>`}).join('')}</div>${diff?'<p><small>Порядок кольорів теж буде взято з файлу.</small></p>':''}<div class="act"><button data-a="close">Не треба</button><button class="go" data-a="take">Відкрити</button></div>`)}
+const A={
+ tr:e=>showTrace(e.k),
+ fold:e=>{fold.has(e.id)?fold.delete(e.id):fold.add(e.id);try{localStorage.setItem('magistral-fold',JSON.stringify([...fold]))}catch{}sel=null;box();document.querySelector(`.f[data-k="${e.k}"]`)?.focus({preventScroll:true})},
+ split:()=>show(`<h2>Який дільник?</h2><p style="margin-bottom:12px"><small>Вхід: ${fib(sel).lab}</small></p><div class="chips">${[2,4,8,16].map(k=>`<button data-a="mk" data-n="${k}">1×${k}</button>`).join('')}</div><div class="act"><button data-a="close">Не треба</button></div>`),
+ mk:e=>{const a=sel,k=+e.n;sel=null;D.close();change(()=>L().spl.push({id:uid(),n:open,a,k}),`Дільник 1×${k} поставлено`)},
+ unspl:e=>{D.close();change(()=>dropSpl(e.id),'Дільник знято разом з його виходами')},
+ spl:e=>{const s=spl(e.id),o=node(tab),fr=o?Array.from({length:o.fib},(_,i)=>o.id+':'+i).filter(k=>!upS(k)):[],n=Math.min(fr.length,outs(s).filter(k=>!used(k)).length);
+  show(`<h2>Дільник 1×${s.k}</h2><p style="margin-bottom:12px"><small>Вхід: ${fib(s.a).lab}</small></p><div class="list">${outs(s).map(x=>`<button data-a="tr" data-k="${x}">${fib(x).no}. ${esc(where(x))||'<small>вільний</small>'}</button>`).join('')}</div><div class="act">${n?`<button data-a="sall" data-id="${s.id}">Вільні підряд на ${esc(title(o))} (${n})</button>`:''}<button data-a="tr" data-k="${s.a}">Шлях від OLT</button><button class="del" data-a="unspl" data-id="${s.id}">Зняти дільник</button><button class="go" data-a="close">Готово</button></div>`);D.scrollTop=0},
+ sall:e=>{const s=spl(e.id),o=node(tab);D.close();change(()=>{const fr=Array.from({length:o.fib},(_,i)=>o.id+':'+i).filter(k=>!upS(k));outs(s).filter(k=>!used(k)).forEach(a=>{const b=fr.shift();if(b)L().sp.push({n:open,a,b})})},'Виходи записано підряд')},
+ copy:backup,load:()=>$('file').click(),
+ take:()=>{const x=inc;D.close();change(()=>{for(const l of x.lines){const i=S.lines.findIndex(y=>y.id===l.id);i<0?S.lines.push(l):S.lines[i]=l}if(x.order)S.order=x.order;S.cur=x.lines[0].id;open=L().nodes[0].id;sel=tab=null},'Записи відкрито')},
+ open:e=>{open=e.id;sel=null;tab=null;$('app').classList.add('node');draw();$('nb').scrollTop=0},back:()=>{$('app').classList.remove('node');sel=null;draw()},undo,close:()=>D.close(),
+ add:()=>{const n=node(open)||L().nodes[0],ends=L().nodes.filter(x=>!kids(x.id).length);form(null,$('app').classList.contains('node')||!kids(n.id).length?n:ends[ends.length-1])},edit:e=>form(node(e.id||open)),tab:e=>{tab=e.id;box()},
+ fl:e=>{const k=e.k;if(used(k)){sel=null;box();showTrace(k)}else{sel=sel===k?null:k;box()}},
+ fr:e=>{const k=e.k;if(sel&&!upS(k)){const a=sel;sel=null;change(()=>L().sp.push({n:open,a,b:k}),`Записано: ${fib(a).name} → ${fib(k).name}`)}else if(sel)toast('Це волокно вже зайняте');else showTrace(k)},
+ all:()=>{const n=node(open),o=node(tab);change(()=>{for(let i=0;i<Math.min(n.fib,o.fib);i++){const a=n.id+':'+i,b=o.id+':'+i;if(!used(a)&&!upS(b))L().sp.push({n:n.id,a,b})}},'Записано 1:1')},
+ cut:e=>{D.close();change(()=>L().sp=L().sp.filter(s=>s.a!==e.k),'Зварку прибрано')},end:e=>endForm(e.k||sel),
+ rm:()=>{const id=$('fm').dataset.id;if(kids(id).length){$('f-err').textContent='Від нього йде кабель далі. Спершу видаліть наступні.';return}D.close();change(()=>{const l=L();if(open===id)open=node(id).up;l.spl.filter(s=>s.n===id).forEach(s=>dropSpl(s.id));l.nodes=l.nodes.filter(n=>n.id!==id);l.sp=l.sp.filter(s=>pf(s.a).c!==id&&pf(s.b).c!==id);for(const k in l.ends)if(pf(k).c===id)delete l.ends[k]},'Видалено')},
+ menu:()=>show(`<h2>Лінії</h2><div class="list">${S.lines.map(l=>`<button class="${l.id===S.cur?'go':''}" data-a="line" data-id="${l.id}">${esc(l.name)}</button>`).join('')}</div><form id="fl" class="two" style="margin:8px 0 18px"><input id="f-line" aria-label="Назва нової лінії" placeholder="Назва нової лінії" required style="border:0;border-radius:10px;background:var(--card);box-shadow:0 0 0 1px var(--line);padding:10px 12px;min-height:46px"><button style="flex:none">Створити</button></form><div class="list">${self!==top?'':'<button data-a="copy">Передати записи файлом</button><button data-a="load">Відкрити записи з файлу</button>'}<button data-a="rep">Скопіювати звіт для офісу</button><button data-a="order">Порядок кольорів волокон</button>${S.lines.length>1?'<button class="del" data-a="rml">Видалити відкриту лінію</button>':''}</div><small>${self!==top?'Файлами записи передаються у версії з архіву.':last()}</small><div class="act"><button data-a="close">Закрити</button></div>`),
+ line:e=>{S.cur=e.id;open=L().nodes[0].id;hist=[];save();D.close();draw()},order:orderUI,
+ ord:e=>{const i=+e.i;if(i){[S.order[i-1],S.order[i]]=[S.order[i],S.order[i-1]];save();draw();orderUI()}},
+ rml:()=>{D.close();change(()=>{S.lines=S.lines.filter(l=>l.id!==S.cur);S.cur=S.lines[0].id;open=L().nodes[0].id},'Лінію видалено')},
+ rep:async()=>{const t=report();try{await navigator.clipboard.writeText(t);D.close();toast('Звіт скопійовано')}catch{show(`<h2>Звіт</h2><label>Виділіть і скопіюйте<textarea rows="12" readonly>${esc(t)}</textarea></label><div class="act"><button data-a="close">Закрити</button></div>`)}}
+};
+document.addEventListener('click',e=>{if(e.target===D)return D.close();const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset)});
+D.addEventListener('input',e=>{if(e.target.id==='otdr')locate()});$('q').addEventListener('input',map);
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+ if(f.id==='fe'){const k=f.dataset.k,v=$('f-end').value.trim();D.close();sel=null;change(()=>{if(v)L().ends[k]=v;else delete L().ends[k]},v?'Абонента записано':'Абонента прибрано')}
+ if(f.id==='fl'){const name=$('f-line').value.trim();if(!name)return;D.close();change(()=>{const id=uid(),r=uid();S.lines.push({id,name,sp:[],spl:[],ends:{},nodes:[{id:r,up:null,kind:'OLT',num:'1',street:'',len:0,fib:8,mod:12,note:''}]});S.cur=id;open=r})}
+ if(f.id==='fm'){const id=f.dataset.id,up=$('f-up')?.value||f.dataset.up,o={kind:$('f-kind').value,num:$('f-num').value.trim(),street:$('f-street').value.trim(),note:$('f-note').value.trim()};
+  if(up)Object.assign(o,{len:+$('f-len').value||0,fib:+$('f-fib').value,mod:+$('f-mod').value});
+  else o.fib=+$('f-ports').value;
+  if(id){const max=Math.max(-1,...[...L().sp.flatMap(s=>[s.a,s.b]),...Object.keys(L().ends),...L().spl.map(s=>s.a)].map(pf).filter(x=>x.c===id).map(x=>x.i));if(o.fib<=max){$('f-err').textContent=`Номер ${max+1} вже зайнятий, менше поставити не можна.`;return}}
+  D.close();change(()=>{if(id)Object.assign(node(id),o);else{const n={id:uid(),up,...o};L().nodes.push(n);open=n.id;tab=null;sel=null}},id?'Збережено':`${o.kind} ${o.num} додано`)}
+});
+$('file').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)restore(f)});
+if(location.protocol==='https:'||location.hostname==='localhost'){navigator.serviceWorker?.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{})}
+const ro=new ResizeObserver(wires);ro.observe($('nb'));draw();
+}
+</script></body></html>
